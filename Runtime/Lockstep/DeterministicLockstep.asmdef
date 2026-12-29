@@ -1,0 +1,7 @@
+{
+    "name": "DeterministicLockstep",
+    "rootNamespace": "DeterministicLockstep",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

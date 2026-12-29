@@ -1,5 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Builds the same sources Unity compiles, for tests and plain .NET projects. -->
   <PropertyGroup>
-    <AssemblyName>DeterministicLockstep</AssemblyName>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Runtime/Lockstep/**/*.cs" />
+  </ItemGroup>
 </Project>

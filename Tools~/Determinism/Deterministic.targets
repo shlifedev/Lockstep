@@ -1,0 +1,43 @@
+<Project>
+  <!-- 일반 프로젝트에서는 분석기와 IDE 수정을 연결한다. Unity는 Core의 분석기를 이미 불러온다. -->
+  <PropertyGroup>
+    <_DeterministicTools>$(MSBuildThisFileDirectory)</_DeterministicTools>
+    <DeterministicTraceMath Condition="'$(DeterministicTraceMath)' == ''">false</DeterministicTraceMath>
+    <DefineConstants Condition="'$(DesignTimeBuild)' == 'true' and '$(DeterministicRewriteMath)' == 'true'">$(DefineConstants);DETERMINISTIC_REWRITE_PREVIEW</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Analyzer Include="$(_DeterministicTools)../../Runtime/Math/DeterministicLockstep.Analyzers.dll" Condition="'$(UnityInstallBuildPipelineDir)' == ''" />
+    <Analyzer Include="$(_DeterministicTools)DeterministicLockstep.CodeFixes.dll" />
+  </ItemGroup>
+  <UsingTask TaskName="DeterministicLockstep.Rewriter.RewriteRules" AssemblyFile="$(_DeterministicTools)DeterministicLockstep.Rewriter.dll" />
+  <Target Name="DeterministicPrepareRules" BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipCompilerExecution)' != 'true'">
+    <!-- 치환이나 추적 설정만 바뀌어도 예전 DLL을 재사용하지 않는다. -->
+    <PropertyGroup>
+      <_DeterministicOutput>$(IntermediateOutputPath)Deterministic/</_DeterministicOutput>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_DeterministicOutput)settings.txt" Lines="rewrite=$(DeterministicRewriteMath),trace=$(DeterministicTraceMath)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(_DeterministicOutput)settings.txt" />
+      <CustomAdditionalCompileInputs Include="$(_DeterministicOutput)settings.txt;$(_DeterministicTools)DeterministicLockstep.Rewriter.dll" />
+    </ItemGroup>
+    <Error Condition="'$(DeterministicTraceMath)' == 'true' and '$(DeterministicRewriteMath)' != 'true'"
+           Text="DeterministicTraceMath에는 DeterministicRewriteMath가 필요합니다." />
+    <Error Condition="'$(DeterministicRewriteMath)' == 'true' and '$(MSBuildRuntimeType)' != 'Core'"
+           Text="규칙 자동 치환은 .NET 10 SDK의 dotnet build를 사용하세요." />
+    <Error Condition="'$(DeterministicRewriteMath)' == 'true' and ('$(RunAnalyzers)' == 'false' or ('$(RunAnalyzers)' == '' and '$(RunAnalyzersDuringBuild)' == 'false'))"
+           Text="자동 치환에서 빠진 호출을 검사하려면 RunAnalyzers와 RunAnalyzersDuringBuild를 켜세요." />
+    <RewriteRules Condition="'$(DeterministicRewriteMath)' == 'true'" AssemblyName="$(AssemblyName)"
+                  ProjectDirectory="$(MSBuildProjectDirectory)" OutputDirectory="$(_DeterministicOutput)"
+                  Sources="@(Compile)" References="@(ReferencePathWithRefAssemblies)"
+                  DefineConstants="$(DefineConstants)" LangVersion="$(LangVersion)" Trace="$(DeterministicTraceMath)">
+      <Output TaskParameter="CompiledSources" ItemName="_DeterministicCompiled" />
+      <Output TaskParameter="WrittenFiles" ItemName="FileWrites" />
+    </RewriteRules>
+    <ItemGroup Condition="'$(DeterministicRewriteMath)' == 'true'">
+      <Compile Remove="@(Compile)" />
+      <Compile Include="@(_DeterministicCompiled)" />
+    </ItemGroup>
+  </Target>
+</Project>

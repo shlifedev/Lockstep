@@ -26,6 +26,14 @@ This library therefore provides determinism by replacing only the math functions
 - Rejoin and replay from the input log
 - TCP transport, plus an in-memory link and lag simulator for testing
 
+**Tools** (convenience)
+- Analyzer: compile errors for `Math.Sin`, `UnityEngine.Random`, `DateTime.Now` and more in rule assemblies
+- Code fix: replace `Math` calls with `StableMath` from your IDE
+- Build rewrite: keep writing `Math`, it becomes `StableMath` at build time
+- `DTSin`, `DTCos`, `DTPow`, `DTLerp` extensions and a seeded `Pcg32` random
+- `StateLog` to find which value caused a desync
+- `DeterminismProbe`, `DeterminismVersion`, `DeterminismTrace`
+
 **Not included**
 - Rollback, input prediction, host migration, NAT traversal, physics
 
@@ -34,11 +42,39 @@ This library therefore provides determinism by replacing only the math functions
 
 ## Install
 
-Unity 6000.0 or later. Add this to `Packages/manifest.json`:
+Unity 7000.0 or later. Add this to `Packages/manifest.json`:
 
 ```json
 "com.shlifedev.deterministic-lockstep": "https://github.com/shlifedev/DeterministicLockstep.git"
 ```
+
+## Analyzer
+
+Reference `DeterministicLockstep.Determinism` from your rules asmdef and add one line to that assembly. Other assemblies are not checked.
+
+```csharp
+using DeterministicLockstep.Determinism;
+
+[assembly: Deterministic]
+```
+
+The code fix runs in plain .NET projects that import `Deterministic.targets`.
+
+## Build Rewrite
+
+Optional. Put `UnityProject.Build.targets` in your project root and change `Game.Rules` to your rules assembly.
+
+```xml
+<Project>
+  <PropertyGroup Condition="'$(AssemblyName)' == 'Game.Rules'">
+    <DeterministicRewriteMath>true</DeterministicRewriteMath>
+  </PropertyGroup>
+  <Import Project="$(SolutionDir)Library/PackageCache/com.shlifedev.deterministic-lockstep@*/Tools~/Determinism/Deterministic.targets"
+          Condition="'$(AssemblyName)' == 'Game.Rules'" />
+</Project>
+```
+
+`Math`, `MathF` and `Mathf` calls to `Sin`, `Cos`, `Atan2`, `Pow`, `Exp` and `Log` are replaced. Your source files are not modified.
 
 ## Code Sample
 
