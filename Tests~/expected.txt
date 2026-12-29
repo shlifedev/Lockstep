@@ -1,0 +1,1 @@
+tick=600 inputs=64 left=123 back=220 checksum=166d9faf0e8b2a58

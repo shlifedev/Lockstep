@@ -1,0 +1,10 @@
+fileFormatVersion: 2
+guid: 890456acaada472fa4354e29bb75bd80
+PluginImporter:
+  serializedVersion: 3
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+    Any:
+      enabled: 1
+      settings: {}

@@ -32,6 +32,14 @@ This library therefore provides determinism by replacing only the math functions
 
 
 
+## Install
+
+Unity 6000.0 or later. Add this to `Packages/manifest.json`:
+
+```json
+"com.shlifedev.deterministic-lockstep": "https://github.com/shlifedev/DoubleDeterministic.git"
+```
+
 ## Code Sample
 
 Use `double`, but call `StableMath` instead of `Math` for functions like `Sin`, `Cos`, `Pow` and `Atan2`.
@@ -46,7 +54,11 @@ y += StableMath.Sin(angle) * speed;
 ### Your game
 
 ```csharp
-public readonly record struct MoveInput(double Angle);
+public readonly struct MoveInput
+{
+    public readonly double Angle;
+    public MoveInput(double angle) => Angle = angle;
+}
 
 public sealed class MoveSerializer : IInputSerializer<MoveInput>
 {
