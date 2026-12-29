@@ -37,7 +37,7 @@ This library therefore provides determinism by replacing only the math functions
 Unity 6000.0 or later. Add this to `Packages/manifest.json`:
 
 ```json
-"com.shlifedev.deterministic-lockstep": "https://github.com/shlifedev/DoubleDeterministic.git"
+"com.shlifedev.deterministic-lockstep": "https://github.com/shlifedev/DeterministicLockstep.git"
 ```
 
 ## Code Sample
