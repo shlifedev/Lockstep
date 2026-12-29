@@ -2,6 +2,10 @@
 
 Deterministic + Lockstep Framework.
 
+> Supporting just **Unity 7** lets the package ship as plain C# 14 source: easy to read and debug, no DLL rebuilds, and build-time math rewrite works directly on your asmdefs.
+
+
+
 ## Achieving Determinism with Double
 
 This is part of a synchronization engine I use in a personal project.
